@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+secrets.h
+*.local.*
+build/
+_backup/
+dist/
+_trash_*/
+IMG_*.jpg
+Screenshot_*.jpg

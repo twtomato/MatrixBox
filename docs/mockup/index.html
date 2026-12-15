@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatrixBox — 手機畫面草圖 v0.1</title>
+<style>
+  :root{
+    --bg:#0E1116; --panel:#171B22; --panel2:#1F242D; --line:#2A303B;
+    --text:#E8ECF2; --sub:#9AA4B2; --led:#FF3B30; --ledoff:#2A1414;
+    --accent:#FF5A4E; --ok:#4ADE80; --warn:#FBBF24; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#06080B;color:var(--text);font:15px/1.45 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:32px}
+  h1{font-size:22px;margin:0 0 4px} .note{color:var(--sub);margin:0 0 28px;font-size:14px}
+  .row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+  .cap{font-size:14px;color:var(--sub);margin:10px 0 0;text-align:center;width:390px}
+  .cap b{color:var(--text)}
+  .phone{width:390px;height:844px;background:var(--bg);border-radius:44px;border:10px solid #22262D;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;color:var(--sub)}
+  .top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+  .top h2{font-size:20px;margin:0;flex:1}
+  .icon-btn{width:34px;height:34px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:var(--sub);font-size:18px}
+  .body{flex:1;overflow:hidden;padding:0 16px}
+  .tabbar{height:78px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;background:var(--panel)}
+  .tab{font-size:11px;color:var(--sub);text-align:center;width:64px}
+  .tab i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+  .tab.on{color:var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .lbl{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.3px}
+  .led{background:#0A0606;border-radius:10px;padding:10px;display:flex;justify-content:center}
+  .led canvas{display:block;image-rendering:pixelated}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+  .btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:600;background:var(--panel2);color:var(--text);width:100%}
+  .btn.primary{background:var(--accent);color:#fff}
+  .slider{height:6px;border-radius:3px;background:var(--line);position:relative;margin:10px 0 4px}
+  .slider span{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--accent);border-radius:3px}
+  .slider span::after{content:"";position:absolute;right:-9px;top:-6px;width:18px;height:18px;border-radius:50%;background:#fff}
+  .input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font-size:15px}
+  .input.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-size:13px}
+  .ph{color:#5F6876}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .grip{color:#4A5260;font-size:18px;letter-spacing:-2px}
+  .badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--sub);font-family:Consolas,monospace}
+  .item .t{flex:1;min-width:0} .item .t b{display:block;font-size:15px} .item .t small{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .sw{width:44px;height:26px;border-radius:13px;background:var(--ok);position:relative;flex:none}
+  .sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+  .sw.off{background:var(--line)} .sw.off::after{right:auto;left:3px}
+  .fab{position:absolute;right:22px;bottom:96px;width:56px;height:56px;border-radius:18px;background:var(--accent);display:grid;place-items:center;font-size:30px;color:#fff;box-shadow:0 6px 18px #0008}
+  .seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;gap:3px}
+  .seg div{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;color:var(--sub)}
+  .seg .on{background:var(--panel);color:var(--text);font-weight:600}
+  .result{font-family:Consolas,monospace;font-size:12.5px;background:#0B1A10;color:var(--ok);border-radius:10px;padding:10px;line-height:1.6}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .type{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .type b{display:block;font-size:15px;margin:6px 0 2px} .type small{color:var(--sub);font-size:12px}
+  .type .em{font-size:22px}
+  .type.hl{border-color:var(--accent)}
+  .orient{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .orient .o{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--sub)}
+  .orient .o.on{border-color:var(--ok);color:var(--text)}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-child{border:0} .kv span{color:var(--sub)}
+  .hint{font-size:12px;color:var(--sub);margin-top:6px}
+  .warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<h1>MatrixBox — 手機畫面草圖 v0.1</h1>
+<p class="note">深色介面、紅色重點色呼應 LED。每頁上方的點陣是 32×8 模擬預覽（編輯時即時更新）。此為示意，數值為假資料。</p>
+
+<div class="row">
+
+<!-- 1 首頁 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><h2>MatrixBox</h2><div class="icon-btn">⟳</div></div>
+  <div class="body">
+    <div class="card">
+      <div class="lbl">現在顯示 · 時鐘（3 / 6）</div>
+      <div class="led"><canvas data-led="clock"></canvas></div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn">◀ 上一張</button><button class="btn">下一張 ▶</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">亮度 3 / 15　·　22:00–07:00 自動調暗</div>
+      <div class="slider"><span></span></div>
+    </div>
+    <div class="card">
+      <div class="lbl">插播一則訊息</div>
+      <div class="input"><span class="ph">輸入文字，例如：晚餐好了</span></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="seg"><div class="on">一般</div><div>緊急</div></div>
+        <button class="btn primary">送出</button>
+      </div>
+    </div>
+    <div class="card" style="padding:10px 14px">
+      <div class="kv"><span><i class="dot"></i>Wi-Fi</span>192.168.1.57</div>
+      <div class="kv"><span><i class="dot"></i>MQTT</span>已連線</div>
+      <div class="kv"><span>記憶體</span>28 KB 可用</div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab on"><i>⌂</i>首頁</div><div class="tab"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>① 首頁</b>：目前卡片、切換、亮度、插播、連線狀態</p>
+</div>
+
+<!-- 2 卡片清單 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><h2>卡片</h2><div class="icon-btn">⇪</div><div class="icon-btn">⇩</div></div>
+  <div class="body">
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>時鐘</b><small>時:分＋小字秒 · 10 秒</small></div><span class="badge">clock</span><div class="sw"></div></div>
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>日期</b><small>12-15 MON · 4 秒</small></div><span class="badge">date</span><div class="sw"></div></div>
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>客廳溫溼度</b><small>°C／% · 16–30°C 外閃爍</small></div><span class="badge">mqtt</span><div class="sw"></div></div>
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>台北天氣</b><small>{temp}°C · 每 15 分鐘</small></div><span class="badge">weather</span><div class="sw"></div></div>
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>BTC</b><small>CoinGecko · 每 5 分鐘</small></div><span class="badge">crypto</span><div class="sw"></div></div>
+    <div class="item"><span class="grip">⋮⋮</span><div class="t"><b>元旦倒數</b><small>{d}D · 只在 12 月顯示</small></div><span class="badge">countdown</span><div class="sw off"></div></div>
+    <div class="lbl" style="margin-top:14px">事件規則</div>
+    <div class="item"><span class="grip" style="color:var(--accent)">⚡</span><div class="t"><b>大門開啟</b><small>home/door · state == open → 緊急插播</small></div><div class="sw"></div></div>
+    <p class="hint">長按拖曳排序 · 點卡片編輯 · 右上：匯出／匯入範本</p>
+  </div>
+  <div class="fab">＋</div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab on"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>② 卡片清單</b>：拖曳排序、開關、事件規則</p>
+</div>
+
+<!-- 3 新增卡片 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><div class="icon-btn">✕</div><h2>新增卡片</h2></div>
+  <div class="body">
+    <div class="types">
+      <div class="type"><span class="em">🕘</span><b>時鐘</b><small>時:分、秒、12/24 小時</small></div>
+      <div class="type"><span class="em">📅</span><b>日期</b><small>多種格式</small></div>
+      <div class="type"><span class="em">Aa</span><b>文字</b><small>固定訊息</small></div>
+      <div class="type"><span class="em">⏳</span><b>倒數</b><small>到某天還有幾天</small></div>
+      <div class="type hl"><span class="em">{ }</span><b>任意 API</b><small>網址＋欄位，顯示任何 JSON 數值</small></div>
+      <div class="type hl"><span class="em">📡</span><b>MQTT</b><small>訂閱感測器即時數值</small></div>
+      <div class="type"><span class="em">☁</span><b>天氣</b><small>OpenWeather</small></div>
+      <div class="type"><span class="em">₿</span><b>幣價</b><small>CoinGecko，免金鑰</small></div>
+      <div class="type"><span class="em">🌡</span><b>板上溫度</b><small>DS3231</small></div>
+      <div class="type"><span class="em">⇩</span><b>從範本匯入</b><small>貼上別人分享的 JSON</small></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab on"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>③ 新增卡片</b>：選類型（圖示為草圖示意）</p>
+</div>
+
+<!-- 4 編輯 MQTT 卡片 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><div class="icon-btn">‹</div><h2>客廳溫溼度</h2><span class="badge">mqtt</span></div>
+  <div class="body">
+    <div class="card" style="padding:10px">
+      <div class="led"><canvas data-led="env"></canvas></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn">在時鐘上預覽</button><button class="btn primary">儲存</button></div>
+    </div>
+    <div class="lbl">Topic</div>
+    <div class="input mono">home/livingroom/sensor</div>
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="lbl">t ← 欄位</div><div class="input mono">temp</div></div>
+      <div><div class="lbl">h ← 欄位</div><div class="input mono">hum</div></div>
+    </div>
+    <div class="lbl" style="margin-top:10px">顯示格式</div>
+    <div class="input mono">{t}{icon:deg}C  {h}%</div>
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="lbl">沒有欄位時</div><div class="input mono">--</div></div>
+      <div><div class="lbl">逾時（秒）</div><div class="input mono">120</div></div>
+    </div>
+    <div class="lbl" style="margin-top:10px">條件</div>
+    <div class="input">t 不在 <b>16–30</b> → <b style="color:var(--accent)">閃爍</b></div>
+    <div class="lbl" style="margin-top:10px">最後收到</div>
+    <div class="result">12 秒前 · {"temp":25,"hum":69}</div>
+  </div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab on"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>④ 編輯 MQTT 卡片</b>：欄位對應、格式、沒有欄位時、逾時、條件</p>
+</div>
+
+<!-- 5 編輯 JSON 卡片 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><div class="icon-btn">‹</div><h2>BTC</h2><span class="badge">json</span></div>
+  <div class="body">
+    <div class="card" style="padding:10px">
+      <div class="led"><canvas data-led="btc"></canvas></div>
+    </div>
+    <div class="lbl">網址</div>
+    <div class="input mono" style="word-break:break-all">https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&amp;vs_currencies=usd</div>
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="lbl">欄位路徑</div><div class="input mono">bitcoin.usd</div></div>
+      <div><div class="lbl">更新間隔</div><div class="input mono">300 秒</div></div>
+    </div>
+    <div class="lbl" style="margin-top:10px">顯示格式</div>
+    <div class="input mono">₿{value:,}</div>
+    <button class="btn" style="margin-top:12px">▶ 測試：讓時鐘實際抓一次</button>
+    <div class="result" style="margin-top:10px">HTTP 200 · 31 B · 0.8 秒<br>bitcoin.usd = 44864<br>顯示：₿44,864</div>
+    <div class="lbl" style="margin-top:12px">停留／效果</div>
+    <div class="grid2"><div class="input">6 秒</div><div class="input">左捲進場</div></div>
+  </div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab on"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>⑤ 編輯任意 API 卡片</b>：「測試」按鈕直接回報抓到什麼</p>
+</div>
+
+<!-- 6 硬體 -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><h2>硬體</h2></div>
+  <div class="body">
+    <div class="card">
+      <div class="lbl">預設組合</div>
+      <div class="input">參考套件（ESP-12＋4×MAX7219＋DS3231）▾</div>
+      <div class="grid2" style="margin-top:10px">
+        <div><div class="lbl">CLK</div><div class="input mono">GPIO14</div></div>
+        <div><div class="lbl">DIN</div><div class="input mono">GPIO13</div></div>
+        <div><div class="lbl">CS</div><div class="input mono">GPIO15</div></div>
+        <div><div class="lbl">模組片數</div><div class="input mono">4</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">方向測試：時鐘上會依序顯示 A／B／C／D，選看起來正確的那個</div>
+      <div class="orient">
+        <div class="o">A · FC-16</div><div class="o on">B · ICStation ✓</div>
+        <div class="o">C · Generic</div><div class="o">D · Parola</div>
+      </div>
+      <div class="grid2" style="margin-top:10px"><button class="btn">開始測試</button><button class="btn">旋轉 180°</button></div>
+    </div>
+    <div class="card">
+      <div class="lbl">按鈕（GPIO0）</div>
+      <div class="kv"><span>短按</span>下一張卡片</div>
+      <div class="kv"><span>長按 2 秒</span>顯示 IP</div>
+      <div class="kv"><span>長按 10 秒</span><span class="warn">清除 Wi-Fi</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab"><i>▤</i>卡片</div><div class="tab on"><i>⚙</i>硬體</div><div class="tab"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>⑥ 硬體</b>：接腳、模組型號方向測試、按鈕</p>
+</div>
+
+<!-- 7 系統 / MQTT -->
+<div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>matrixbox.local</span></div>
+  <div class="top"><h2>系統</h2></div>
+  <div class="body">
+    <div class="card">
+      <div class="lbl"><i class="dot"></i>MQTT · 已連線 3 小時</div>
+      <div class="input mono">mqtt.example.com</div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="input mono">8883</div><div class="seg"><div class="on">TLS</div><div>無</div></div>
+      </div>
+      <div class="grid2" style="margin-top:10px"><div class="input mono">display-ro</div><div class="input">••••••••</div></div>
+      <p class="hint">建議使用唯讀帳號，只開放需要的 topic</p>
+    </div>
+    <div class="card">
+      <div class="lbl">金鑰（卡片用 {secret:名稱} 引用，匯出時不含）</div>
+      <div class="kv"><span>owm</span>••••3f2a</div>
+      <div class="kv"><span>youtube</span><span class="ph">未設定</span></div>
+    </div>
+    <div class="card">
+      <div class="lbl">時間</div>
+      <div class="kv"><span>時區</span>Asia/Taipei</div>
+      <div class="kv"><span>NTP</span>pool.ntp.org</div>
+    </div>
+    <div class="grid2"><button class="btn">韌體更新</button><button class="btn">重新開機</button></div>
+    <p class="hint">MatrixBox v0.1.0 · ESP8266 · 已設定管理密碼</p>
+  </div>
+  <div class="tabbar"><div class="tab"><i>⌂</i>首頁</div><div class="tab"><i>▤</i>卡片</div><div class="tab"><i>⚙</i>硬體</div><div class="tab on"><i>☰</i>系統</div></div>
+</div>
+<p class="cap"><b>⑦ 系統</b>：MQTT、金鑰、時間、更新</p>
+</div>
+
+</div>
+
+<script>
+// 32x8 LED preview. 5x7 font (cols as bitmasks, bit0 = top) + 3x5 small digits.
+const F5 = {
+ '0':[0x3E,0x51,0x49,0x45,0x3E],'1':[0x00,0x42,0x7F,0x40,0x00],'2':[0x42,0x61,0x51,0x49,0x46],
+ '3':[0x21,0x41,0x45,0x4B,0x31],'4':[0x18,0x14,0x12,0x7F,0x10],'5':[0x27,0x45,0x45,0x45,0x39],
+ '6':[0x3C,0x4A,0x49,0x49,0x30],'7':[0x01,0x71,0x09,0x05,0x03],'8':[0x36,0x49,0x49,0x49,0x36],
+ '9':[0x06,0x49,0x49,0x29,0x1E],':':[0x36],' ':[0,0],',':[0x50,0x30],
+ 'B':[0x7F,0x49,0x49,0x49,0x36]
+};
+const S3 = { // 3x5 small digits, bit0 = top
+ '0':[0x1F,0x11,0x1F],'1':[0x12,0x1F,0x10],'2':[0x1D,0x15,0x17],'3':[0x15,0x15,0x1F],'4':[0x07,0x04,0x1F],
+ '5':[0x17,0x15,0x1D],'6':[0x1F,0x15,0x1D],'7':[0x01,0x01,0x1F],'8':[0x1F,0x15,0x1F],'9':[0x17,0x15,0x1F],
+ ' ':[0],',':[0x18],'-':[0x04,0x04],'.':[0x01],'C':[0x1F,0x11,0x11],'%':[0x19,0x04,0x13]
+};
+const HEART=[0x0C,0x1E,0x3C,0x78,0x3C,0x1E,0x0C];
+const BTC=[0x7F,0x49,0x49,0x36]; // narrow B as coin mark
+function cols(str, font, yoff=0){ const out=[]; for(const ch of str){ const g=font[ch]||[0]; for(const c of g) out.push(c<<yoff); out.push(0);} out.pop(); return out; }
+const scenes = {
+  // 05:44 + small 44 must fit 32 columns: colon without a leading gap → 24 + 1 + 7 = 32
+  clock: () => [...cols('05',F5,0),...cols(':44',F5,0),0,...cols('44',S3,2)],
+  env: () => cols('25.C  69%',S3,2),
+  btc: () => [...BTC,0,...cols('44,864',S3,2)]
+};
+document.querySelectorAll('canvas[data-led]').forEach(cv=>{
+  let c = scenes[cv.dataset.led]();
+  const W=32,H=8,P=10; const pad=Math.max(0,Math.floor((W-c.length)/2));
+  c = Array(pad).fill(0).concat(c).concat(Array(W).fill(0)).slice(0,W);
+  cv.width=W*P; cv.height=H*P; cv.style.width='100%'; cv.style.height='auto';
+  const g=cv.getContext('2d');
+  for(let x=0;x<W;x++) for(let y=0;y<H;y++){
+    const on=(c[x]>>y)&1; g.fillStyle=on?'#FF3B30':'#2A1414';
+    g.beginPath(); g.arc(x*P+P/2,y*P+P/2,P*0.38,0,Math.PI*2); g.fill();
+  }
+});
+</script>
+</body>
+</html>
