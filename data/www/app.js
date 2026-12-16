@@ -321,11 +321,15 @@ function editCard(idx, fresh) {
   $('#test')?.addEventListener('click', async () => {
     const out = $('#testOut');
     out.innerHTML = '<div class="result">測試中…（時鐘會在換卡時抓，最多約 15 秒）</div>';
-    await api('/api/test', { method: 'POST', body: collect() });
+    // ESP8266 drops web requests for a second or two while a TLS fetch runs: retry instead of giving up.
+    for (let i = 0; ; i++) {
+      try { await api('/api/test', { method: 'POST', body: collect() }); break; }
+      catch { if (i >= 5) { out.innerHTML = '<div class="result err">送不出測試請求，請稍後再試</div>'; return; } await sleep(1000); }
+    }
     for (let i = 0; i < 40; i++) {
       await sleep(500);
-      const r = await api('/api/test');
-      if (r.busy) continue;
+      let r; try { r = await api('/api/test'); } catch { continue; }
+      if (r.busy || (r.http === undefined && !r.error)) continue;
       const vals = Object.entries(r.values || {}).map(([k, v]) => `${k} = ${v || '（找不到）'}`).join('\n');
       out.innerHTML = `<div class="result ${r.ok ? '' : 'err'}">HTTP ${r.http} · ${r.bytes || '?'} B · ${(r.ms / 1000).toFixed(1)} 秒${r.error ? '\n錯誤：' + esc(r.error) : ''}\n${esc(vals)}\n顯示：${esc(pretty(r.display))}</div>`;
       return;

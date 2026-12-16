@@ -177,9 +177,15 @@ void mqttLoop() {
     else tls->setBufferSizes(block > 22000 ? 16384 : block > 12000 ? 8192 : 4096, 1024);
   }
 #endif
+#if defined(ESP8266)
+  if (cfg.mqttTls) webSetBusy(true);    // the TLS handshake briefly leaves no heap for web requests
+#endif
   bool ok = cfg.mqttUser.length()
               ? mq.connect(id.c_str(), cfg.mqttUser.c_str(), pass.c_str())
               : mq.connect(id.c_str());
+#if defined(ESP8266)
+  webSetBusy(false);
+#endif
   Serial.printf("[mqtt] connect %s:%u -> %s (state %d, heap %u)\n", cfg.mqttHost.c_str(), cfg.mqttPort,
                 ok ? "ok" : "fail", mq.state(), (unsigned)ESP.getFreeHeap());
   if (ok) { since = millis(); lastErr = ""; mqttResubscribe(); return; }

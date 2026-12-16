@@ -198,6 +198,7 @@ float rtcTemperature(bool &ok);
 // ---------------------------------------------------------------- web.cpp
 void webBegin();
 void webLoop();
+void webSetBusy(bool busy);   // ESP8266: refuse web requests while a TLS handshake/fetch holds the heap
 void publishSnapshot();                 // refresh cached /api/state JSON
 
 // ---------------------------------------------------------------- button.cpp

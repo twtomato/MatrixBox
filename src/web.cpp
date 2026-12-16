@@ -139,7 +139,18 @@ static void serveFile(AsyncWebServerRequest *r, String path) {
   }
 }
 
+// While a blocking TLS fetch or MQTT-over-TLS connect runs, the ESP8266 heap drops to ~1 KB. A web request
+// arriving then (the phone page polls /api/frame every 400 ms) aborted the box with "Unhandled C++
+// exception: OOM" when the handler allocated its response. Requests in that window are dropped before any
+// handler runs; the web app retries.
+static volatile bool webBusy = false;
+void webSetBusy(bool busy) { webBusy = busy; }
+
 void webBegin() {
+  server.addMiddleware([](AsyncWebServerRequest *r, ArMiddlewareNext next) {
+    if (webBusy) { r->abort(); return; }
+    next();
+  });
   adminPass = getSecret("_admin");
   pushToken = getSecret("_push");
 

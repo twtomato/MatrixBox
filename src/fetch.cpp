@@ -127,7 +127,7 @@ static void doFetchInner(Card &c, uint32_t &ms, int &code, size_t &bytes) {
     if (sc->probeMaxFragmentLength(host, port, 1024)) sc->setBufferSizes(1024, 1024);
     // Leave ~8 KB for the web server: an HTTP request arriving during the fetch must not run out
     // of heap (that aborted and rebooted the box). BearSSL also needs ~10 KB besides the buffers.
-    else sc->setBufferSizes(block > 36000 ? 16384 : block > 26000 ? 8192 : 4096, 512);
+    else sc->setBufferSizes(block > 46000 ? 16384 : block > 26000 ? 8192 : 4096, 512);
     began = http.begin(*sc, url);
   } else {
     began = http.begin(plain, url);
@@ -184,9 +184,12 @@ static void doFetchInner(Card &c, uint32_t &ms, int &code, size_t &bytes) {
 // disconnected and reconnected on the next loop (a few seconds; at most one message is missed).
 static void doFetch(Card &c, uint32_t &ms, int &code, size_t &bytes) {
 #if defined(ESP8266)
-  bool paused = expandSecrets(c.url).startsWith("https://") && mqttPauseTls();
+  bool https = expandSecrets(c.url).startsWith("https://");
+  if (https) webSetBusy(true);
+  bool paused = https && mqttPauseTls();
   doFetchInner(c, ms, code, bytes);
   if (paused) mqttResumeTls();
+  if (https) webSetBusy(false);
 #else
   doFetchInner(c, ms, code, bytes);
 #endif

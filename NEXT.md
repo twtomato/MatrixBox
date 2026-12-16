@@ -32,11 +32,13 @@
 - `/api/state`、`/api/test` 的 display 字串：自訂字元（0x80 以上單一位元組）改送成合法 UTF-8（U+0080～U+00FF），網頁再對照成 ♥ ₿ ° 與大數字；之前圖示在網頁上會變成 �。
 - v0.1.0 燒錄檔：`scripts/release.py` 產生 full（USB 從 0x0 燒）＋OTA 韌體＋OTA 網頁三種檔與 SHA256SUMS，說明在 `docs/FLASHING.md`。編譯加上 `scripts/strip_paths.py`，把本機路徑從 `__FILE__` 字串拿掉（ESP32 映像原本含建置者的家目錄路徑）。ESP8266 的 OTA 韌體與 OTA 網頁檔已在參考套件實際更新過，正常。
 - `hold` 遇到比畫面寬的文字，停留結束後只把畫面上的 32 欄捲出，後半段不見（`HELLO WORLD` + hold 5 → WORLD 沒出現）。改法：停留開始時用正常的左捲進場，速度 0、關閉顯示快轉，直到畫面和「靠左印出的第一個畫面」逐欄相同才停住；停留期間不呼叫 displayAnimate，時間到以 35 ms/格接著捲完同一段文字。2026-12-16 ESP8266 實機 OTA 測試：HELLO 靠左靜止約 5 秒，接著 WORLD 捲入、整段捲出。三個 env 都編譯通過。已 commit fb9a2c4，`scripts/release.py` 重跑。
+- 網頁開著時按「測試」或遇到 HTTPS 卡片更新會當機重開（序列埠 `Unhandled C++ exception: OOM`，網頁伺服器在 TLS 抓取期間配置回應失敗）：抓 HTTPS 與 MQTT TLS 連線期間，網頁伺服器以 middleware 直接中止新請求；HTTPS 接收緩衝 16 KB 的門檻提高到最大可用區塊 46000；網頁「測試」送出與輪詢遇錯重試。2026-12-17 ESP8266 實機：修正前 3 輪測試加畫面輪詢當 1 次，修正後 25 輪 0 次；網頁輪詢 10 分鐘無當機。
+- 「硬體」頁選預設組合時，方向按鈕的綠框跟著移動。
 
 ### 待辦
 - ESP32／ESP32-C3 實機測試（目前只確認編譯通過）。
 - 事件規則實際觸發測試（需要能發佈到測試 topic 的 broker）。
-- 發表前：~~GitHub Release 上傳 `dist/` 的檔案~~（2026-12-16 已發 v0.1.0，tag 指向 fb9a2c4，10 個檔；撤回：`gh release delete v0.1.0 --cleanup-tag`）、實機照片／影片、手機網頁截圖、公開 repo 前整理 git 歷史。
+- 發表前：~~GitHub Release 上傳 `dist/` 的檔案~~（2026-12-16 已發 v0.1.0，12-17 換檔，tag 指向最新修正，10 個檔；撤回：`gh release delete v0.1.0 --cleanup-tag`）、實機照片／影片、手機網頁截圖、公開 repo 前整理 git 歷史。
 
 ### AI 助理推播實測（2026-12-16）
 - 一個 AI agent 讀了 docs/PUSH-API.md，用推播 token 成功送出 `{icon:heart} Hi Boss`、`♥Boss`。≤5 字元靜止、超過就捲。
