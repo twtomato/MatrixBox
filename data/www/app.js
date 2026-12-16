@@ -437,7 +437,7 @@ async function renderHw() {
     <button class="btn primary" id="hsave">儲存硬體設定</button>
     <p class="hint">接腳、片數變更後畫面會立即重設；DS3231、按鈕與水銀開關的變更在重新開機後生效。</p>`;
   let picked = h.orient;
-  $('#preset').onchange = e => { const p = PRESETS[e.target.value]; if (!p) return; for (const [k, v] of Object.entries(p.hw)) if ($('#' + k)) $('#' + k).value = v; picked = p.hw.orient; };
+  $('#preset').onchange = e => { const p = PRESETS[e.target.value]; if (!p) return; for (const [k, v] of Object.entries(p.hw)) if ($('#' + k)) $('#' + k).value = v; picked = p.hw.orient; $$('[data-o]').forEach(x => x.classList.toggle('on', +x.dataset.o === picked)); };
   $$('[data-o]').forEach(b => b.onclick = async () => {
     picked = +b.dataset.o; $$('[data-o]').forEach(x => x.classList.toggle('on', x === b));
     await control('orient', { value: picked }); $('#ouse').disabled = false;
