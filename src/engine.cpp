@@ -351,13 +351,30 @@ static void startCard(Card &c) {
 
 static void playMsgOnce() {
   // Parola ignores the pause for text wider than the display, so a wide message with a hold time
-  // is shown still from its start (PH_HOLD) and then scrolled out from there.
+  // is shown still from its start (PH_HOLD) and then keeps scrolling through the rest of the text.
+  // A PRINT + SCROLL_LEFT-out would only push the visible screen out and drop the rest, so instead
+  // the normal scroll-in is fast-forwarded (speed 0, display off) until it matches the left-aligned
+  // first screen, frozen there for the hold, and resumed at 35 ms/column.
   if (curMsg.holdMs && !curMsg.blink && P->getTextColumns(buf) > displayWidth()) {
+    MD_MAX72XX *mx = P->getGraphicObject();
+    const uint16_t w = displayWidth();
+    uint8_t first[64];
     P->setCharSpacing(1);
-    P->displayShutdown(false);
+    P->displayShutdown(true);
     P->displayClear();
-    P->displayText(buf, PA_LEFT, 35, 0, PA_PRINT, PA_NO_EFFECT);
+    P->displayText(buf, PA_LEFT, 0, 0, PA_PRINT, PA_NO_EFFECT);
     P->displayAnimate();
+    for (uint16_t c = 0; c < w && c < sizeof first; c++) first[c] = mx->getColumn(c);
+    P->displayClear();
+    P->displayText(buf, PA_LEFT, 0, 0, PA_SCROLL_LEFT, PA_SCROLL_LEFT);
+    for (uint16_t i = 0; i < w + 16; i++) {
+      P->displayAnimate();
+      bool same = true;
+      for (uint16_t c = 0; c < w && c < sizeof first && same; c++) same = mx->getColumn(c) == first[c];
+      if (same && i > 0) break;
+    }
+    P->setSpeed(35);
+    P->displayShutdown(false);
     blinking = false;
     holdUntil = millis() + curMsg.holdMs;
     phase = PH_HOLD;
@@ -445,12 +462,8 @@ void engineLoop() {
         }
       }
       break;
-    case PH_HOLD:
-      P->displayAnimate();
-      if (now >= holdUntil) {
-        P->displayText(buf, PA_LEFT, 35, 0, PA_PRINT, PA_SCROLL_LEFT);   // continue: scroll the rest out
-        phase = PH_ANIM;
-      }
+    case PH_HOLD:                              // frozen mid-scroll; no displayAnimate() until the hold ends
+      if (now >= holdUntil) phase = PH_ANIM;   // continue the same scroll: the rest of the text, then out
       break;
     case PH_CLOCK: {
       if (now >= clockUntil) { phase = PH_IDLE; break; }
