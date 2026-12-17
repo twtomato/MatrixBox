@@ -4,6 +4,11 @@
 
 *A DIY LED matrix display you program with cards: clock, weather, any JSON API, MQTT sensors and push messages — configured from your phone, no coding.*
 
+- 實測文章（數位天堂論壇）：<https://digiland.tw/viewtopic.php?id=3539>
+- 示範影片（YouTube）：<https://www.youtube.com/watch?v=R-nTtIwxaPg>
+
+*Hands-on write-up (Traditional Chinese) and demo video: links above.*
+
 > 狀態：v0.1.0。已在 ESP8266 參考套件上實測；ESP32／ESP32-C3 可編譯，尚未上實機。
 
 ## 特色
