@@ -9,7 +9,7 @@
 
 *Hands-on write-up (Traditional Chinese) and demo video: links above.*
 
-> 狀態：v0.1.1。已在 ESP8266 參考套件上實測；ESP32／ESP32-C3 可編譯，尚未上實機。
+> 狀態：v0.1.2。已在 ESP8266 參考套件、ESP32-C3 SuperMini＋FC-16 模組上實測；ESP32 可編譯，尚未上實機。
 
 ## 特色
 - **卡片播放清單**：時鐘、日期、文字、倒數、任意 JSON API、MQTT、天氣、幣價、板上溫度。每張卡可設停留秒數、進出場效果、顯示時段與條件（例：室溫不在 16～30°C 就閃爍）。
@@ -25,6 +25,8 @@
 市售 ESP8266 點陣時鐘套件（ESP-12＋4×MAX7219 32×8＋DS3231），電路來自開源專案 [hack_clock](https://github.com/hack-apollo/hack_clock)：CLK=GPIO14、DIN=GPIO13、CS=GPIO15、DS3231 SDA=5／SCL=4、按鈕=GPIO0。
 我們的套件另有水銀開關（GPIO16，自動轉正），hack_clock v2.2 電路沒有；沒有的板子在網頁「硬體」把「水銀開關 GPIO」設成 -1。
 也支援 D1 mini、ESP32 DevKit、ESP32-C3 搭配 FC-16 等 MAX7219 模組。
+
+ESP32-C3 SuperMini（已實測）：MAX7219 VCC 接 **5V**（不要接 3V3）、CLK=GPIO4、DIN=GPIO6、CS=GPIO7；DS3231（可不接）SDA=GPIO5、SCL=GPIO10、VCC 接 3V3；按鈕用板上的 BOOT（GPIO9）。不要用 GPIO2／8／9 接外部電路（開機模式腳，8 是板載 LED）。ESP32／ESP32-C3 的模組型號預設 FC-16。
 
 ## 燒錄
 不用裝開發環境：到 Releases 下載 `…-full.bin`，用瀏覽器（esptool-js）或 esptool 從 `0x0` 燒進去；之後用手機網頁更新。步驟見 [docs/FLASHING.md](docs/FLASHING.md)。

@@ -418,7 +418,7 @@ const PRESETS = {
   kit: { label: '參考套件（ESP-12＋4×MAX7219＋DS3231）', hw: { clk: 14, din: 13, cs: 15, devices: 4, sda: 5, scl: 4, button: 0, tilt: 16, orient: 7 } },
   d1: { label: 'D1 mini＋FC-16 模組', hw: { clk: 14, din: 13, cs: 12, devices: 4, sda: -1, scl: -1, button: 0, tilt: -1, orient: 4 } },
   esp32: { label: 'ESP32 DevKit＋FC-16 模組', hw: { clk: 18, din: 23, cs: 5, devices: 4, sda: 21, scl: 22, button: 0, tilt: -1, orient: 4 } },
-  c3: { label: 'ESP32-C3＋FC-16 模組', hw: { clk: 4, din: 6, cs: 7, devices: 4, sda: 8, scl: 9, button: 9, tilt: -1, orient: 4 } },
+  c3: { label: 'ESP32-C3（SuperMini 等）＋FC-16 模組', hw: { clk: 4, din: 6, cs: 7, devices: 4, sda: 5, scl: 10, button: 9, tilt: -1, orient: 4 } },
 };
 const ORIENTS = ['1', '2', '3 · Generic', '4', '5 · FC-16', '6', '7 · Parola', '8 · ICStation'];
 async function renderHw() {

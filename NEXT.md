@@ -52,3 +52,4 @@
 - 建議：先把 MAX7219 版做好並發表；TC001 等有人要再評估（定位「不用 Home Assistant 的 TC001 韌體」），或在文件推薦已有 TC001 的人用 AWTRIX 3。
 - 參考：https://github.com/Hypfer/awtrix3 、https://github.com/rroels/ulanzi_tc001_hardware 、ESPTimeCast（https://github.com/systemsNinja/ESPTimeCast）、matrixclock-esphome。
 - 2026-12-19：網頁 App 的「天氣」範本改成 Open-Meteo（免金鑰，和文章範例一致）；OpenWeather 改為第二個範本「天氣（OpenWeather）」。實測 ESP8266 抓 Open-Meteo 約 2.8–3.1 秒、OpenWeather 約 1.3 秒（差在 TLS 握手，與記憶體無關）。dist／Release 尚未更新。
+- 2026-12-19：v0.1.2。ESP32-C3 預設腳位改 SDA 5／SCL 10、按鍵 BOOT（GPIO9），避開開機模式腳 2／8／9；網頁 C3 預設組合同步（原本 SCL 與按鍵都用 9）。ESP32／ESP32-C3 預設模組型號改 FC-16（ESP8266 維持 ICStation）。存檔、恢復原廠時檔案不存在就不刪，ESP32 不再印 [E] remove()。ESP32-C3 SuperMini＋FC-16 實測：清空後燒 full.bin，不設定就顯示正確、無 DS3231 照常開機、BOOT 鍵短按／長按正常；原生 USB 自動重開無效，燒完要手按 RST（文件已註明）。

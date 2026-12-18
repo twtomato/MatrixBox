@@ -12,7 +12,7 @@
 
 ESP32 DevKit 用 `esp32`、ESP32-C3 用 `esp32c3` 的檔案，用法相同。`SHA256SUMS.txt` 可以核對下載是否完整。
 
-> v0.1.1 目前只在 ESP8266 參考套件上實測過；ESP32／ESP32-C3 編譯通過，尚未上實機。
+> v0.1.2 已在 ESP8266 參考套件、ESP32-C3 SuperMini 上實測；ESP32 編譯通過，尚未上實機。
 
 ## 第一次燒錄
 
@@ -39,7 +39,7 @@ ESP32 把 `esp8266` 換成 `esp32`，ESP32-C3 換成 `esp32c3`。舊版 esptool 
 | ESP8266 點陣時鐘參考套件 | 按住 SW2（GPIO0）→ 按一下 SW1（重置）→ 放開 SW2 |
 | D1 mini、NodeMCU | 通常會自動進入；不行就按住 FLASH 再按 RST |
 | ESP32 DevKit | 通常會自動進入；不行就在出現 `Connecting...` 時按住 BOOT |
-| ESP32-C3（內建 USB） | 按住 BOOT 再插 USB，或按住 BOOT 按一下 RST |
+| ESP32-C3（內建 USB） | 按住 BOOT 再插 USB，或按住 BOOT 按一下 RST；燒完要**手動按一下 RST** 才會開始執行（SuperMini 實測自動重開無效） |
 
 ## 之後更新（不用 esptool、不用接線）
 1. 手機開 `http://matrixbox.local`（或時鐘顯示的 IP），登入帳號 `admin`。

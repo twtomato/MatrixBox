@@ -40,15 +40,23 @@ struct HwCfg {
   int8_t clk = 14, din = 13, cs = 15;   // reference kit (ESP-12 + 4x MAX7219)
   int8_t sda = 5, scl = 4;              // DS3231
 #elif CONFIG_IDF_TARGET_ESP32C3
-  int8_t clk = 4, din = 6, cs = 7;
-  int8_t sda = 8, scl = 9;
+  int8_t clk = 4, din = 6, cs = 7;      // FSPI default SCK / MOSI / SS
+  int8_t sda = 5, scl = 10;             // avoid strapping pins 2/8/9 (8 = on-board LED, 9 = BOOT)
 #else
   int8_t clk = 18, din = 23, cs = 5;
   int8_t sda = 21, scl = 22;
 #endif
   uint8_t devices = 4;
-  uint8_t orient = 7;                   // 0..7 = MD_MAX72XX DR0CR0RR0_HW + n (7 = ICStation)
+#if defined(ESP8266)
+  uint8_t orient = 7;                   // 0..7 = MD_MAX72XX DR0CR0RR0_HW + n (7 = ICStation, reference kit)
+#else
+  uint8_t orient = 4;                   // FC-16: the common 4-in-1 module sold for ESP32 / ESP32-C3 builds
+#endif
+#if CONFIG_IDF_TARGET_ESP32C3
+  int8_t button = 9;                    // on-board BOOT button; -1 = none
+#else
   int8_t button = 0;                    // GPIO0 on the reference kit; -1 = none
+#endif
 #if defined(ESP8266)
   int8_t tilt = 16;                     // mercury tilt switch (reference kit GPIO16); -1 = none
 #else

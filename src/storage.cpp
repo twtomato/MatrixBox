@@ -18,13 +18,18 @@ static bool readJson(const char *path, JsonDocument &doc) {
   return !e;
 }
 
+// ESP32's LittleFS logs an [E] line when removing a file that is not there (first save, factory reset).
+static void removeIfExists(const char *path) {
+  if (LittleFS.exists(path)) LittleFS.remove(path);
+}
+
 static bool writeJson(const char *path, const JsonDocument &doc) {
   String tmp = String(path) + ".tmp";
   File f = LittleFS.open(tmp, "w");
   if (!f) return false;
   serializeJson(doc, f);
   f.close();
-  LittleFS.remove(path);
+  removeIfExists(path);
   return LittleFS.rename(tmp, path);
 }
 
@@ -305,7 +310,7 @@ String expandSecrets(const String &s) {
 }
 
 void factoryReset() {
-  LittleFS.remove("/config.json");
-  LittleFS.remove("/cards.json");
-  LittleFS.remove("/secrets.json");
+  removeIfExists("/config.json");
+  removeIfExists("/cards.json");
+  removeIfExists("/secrets.json");
 }

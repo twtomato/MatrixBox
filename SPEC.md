@@ -33,7 +33,7 @@
 | 按鈕 | SW1 = RST（不可用）；**SW2 = GPIO0**（開機後可當按鈕） | 網表 SW1／SW2 |
 | 水銀開關 | GPIO16（擺正時低電位），翻轉自動轉 180° | **v2.2 網表沒有**（GPIO16 未接）；我們的套件有 |
 
-**其他支援的 DIY 組合（v0.1）**：D1 mini／NodeMCU（ESP8266）、ESP32 DevKit、ESP32-C3；MAX7219 模組 FC-16、ICStation、Generic、Parola 四種型號；4～8 片。接腳、型號、片數、旋轉都在網頁設定。
+**其他支援的 DIY 組合（v0.1）**：D1 mini／NodeMCU（ESP8266）、ESP32 DevKit、ESP32-C3（SuperMini 已實測）；MAX7219 模組 FC-16、ICStation、Generic、Parola 四種型號；4～8 片。接腳、型號、片數、旋轉都在網頁設定。
 
 ## 3. 架構
 
