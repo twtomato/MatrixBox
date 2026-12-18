@@ -12,7 +12,7 @@
 
 ESP32 DevKit 用 `esp32`、ESP32-C3 用 `esp32c3` 的檔案，用法相同。`SHA256SUMS.txt` 可以核對下載是否完整。
 
-> v0.1.0 目前只在 ESP8266 參考套件上實測過；ESP32／ESP32-C3 編譯通過，尚未上實機。
+> v0.1.1 目前只在 ESP8266 參考套件上實測過；ESP32／ESP32-C3 編譯通過，尚未上實機。
 
 ## 第一次燒錄
 
@@ -29,7 +29,7 @@ esptool-js 只用在第一次燒錄。之後的更新請看下方「之後更新
 ### 方法二：命令列（esptool）
 ```
 pip install esptool
-esptool --chip esp8266 --baud 460800 write_flash 0x0 matrixbox-0.1.0-esp8266-full.bin
+esptool --chip esp8266 --baud 460800 write_flash 0x0 matrixbox-0.1.1-esp8266-full.bin
 ```
 ESP32 把 `esp8266` 換成 `esp32`，ESP32-C3 換成 `esp32c3`。舊版 esptool 的指令是 `esptool.py`。
 

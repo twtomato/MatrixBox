@@ -138,7 +138,8 @@ const TYPES = [
   { t: 'countdown', ic: '-3D', n: '倒數', d: '到某天還有多久' },
   { t: 'json', ic: '{ }', n: '任意 API', d: '網址＋欄位，顯示任何 JSON 數值', hl: 1 },
   { t: 'mqtt', ic: 'MQTT', n: 'MQTT', d: '訂閱感測器即時數值', hl: 1 },
-  { t: 'weather', ic: '°C', n: '天氣', d: 'OpenWeather（需金鑰 owm）' },
+  { t: 'weather', ic: '°C', n: '天氣', d: 'Open-Meteo，免金鑰' },
+  { t: 'weather_owm', ic: '°C', n: '天氣（OpenWeather）', d: '已有金鑰 owm 時用' },
   { t: 'crypto', ic: 'BTC', n: '幣價', d: 'CoinGecko，免金鑰' },
   { t: 'rtc_temp', ic: 'RTC', n: '板上溫度', d: 'DS3231 晶片溫度' },
   { t: 'rule', ic: '⚡', n: '事件規則', d: '收到 MQTT 訊息就插播' },
@@ -202,7 +203,8 @@ function newCard(t) {
     case 'countdown': return { ...base, target: '', format: '{d}D {h}H' };
     case 'json': return { ...base, url: '', paths: { value: '' }, format: '{value}', refresh_s: 600 };
     case 'mqtt': return { ...base, topic: '', paths: { value: '' }, format: '{value}', missing: '--', stale_s: 300 };
-    case 'weather': return { ...base, type: 'json', name: '天氣', url: 'https://api.openweathermap.org/data/2.5/weather?lat=25.03&lon=121.56&units=metric&appid={secret:owm}', paths: { temp: 'main.temp', hum: 'main.humidity' }, format: '{temp:.0f}{icon:deg}C  {hum}%', font: 'small', refresh_s: 900 };
+    case 'weather': return { ...base, type: 'json', name: '天氣', url: 'https://api.open-meteo.com/v1/forecast?latitude=25.03&longitude=121.56&current=temperature_2m,relative_humidity_2m', paths: { temp: 'current.temperature_2m', hum: 'current.relative_humidity_2m' }, format: '{temp:.0f}{icon:deg}C  {hum}%', font: 'small', refresh_s: 900 };
+    case 'weather_owm': return { ...base, type: 'json', name: '天氣', url: 'https://api.openweathermap.org/data/2.5/weather?lat=25.03&lon=121.56&units=metric&appid={secret:owm}', paths: { temp: 'main.temp', hum: 'main.humidity' }, format: '{temp:.0f}{icon:deg}C  {hum}%', font: 'small', refresh_s: 900 };
     case 'crypto': return { ...base, type: 'json', name: 'BTC', url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', paths: { value: 'bitcoin.usd' }, format: '{icon:btc}{value:,.0f}', refresh_s: 300, font: 'small' };
     case 'rtc_temp': return { ...base, offset: 0, format: '{value:.1f}{icon:deg}C' };
   }

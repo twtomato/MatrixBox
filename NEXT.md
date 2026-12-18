@@ -51,3 +51,4 @@
 - 只做「另一套 TC001 韌體」容易被認為重複造輪子。MatrixBox 的差異：①不需要智慧家庭平台，裝置自己抓 JSON API／訂閱 MQTT；②繁中介面與台灣在地範本；③支援便宜的 ESP8266＋MAX7219 套件。
 - 建議：先把 MAX7219 版做好並發表；TC001 等有人要再評估（定位「不用 Home Assistant 的 TC001 韌體」），或在文件推薦已有 TC001 的人用 AWTRIX 3。
 - 參考：https://github.com/Hypfer/awtrix3 、https://github.com/rroels/ulanzi_tc001_hardware 、ESPTimeCast（https://github.com/systemsNinja/ESPTimeCast）、matrixclock-esphome。
+- 2026-12-19：網頁 App 的「天氣」範本改成 Open-Meteo（免金鑰，和文章範例一致）；OpenWeather 改為第二個範本「天氣（OpenWeather）」。實測 ESP8266 抓 Open-Meteo 約 2.8–3.1 秒、OpenWeather 約 1.3 秒（差在 TLS 握手，與記憶體無關）。dist／Release 尚未更新。

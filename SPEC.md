@@ -67,7 +67,7 @@
 | `date` | 日期 | `format`：`MM-DD ddd`、`YYYY.MM.DD` 等 |
 | `text` | 固定文字 | `text` |
 | `json` | 任意 API 的數值 | `url`、`path`、`format`、`refresh_s`、`headers` |
-| `weather` | 天氣（內建 json 範本） | `lat`、`lon`、`format`，金鑰參照 `{secret:owm}` |
+| `weather` | 天氣（內建 json 範本，預設 Open-Meteo 免金鑰；另有 OpenWeather 範本，金鑰參照 `{secret:owm}`） | `latitude`、`longitude`、`format` |
 | `crypto` | 幣價（內建 json 範本，CoinGecko 免金鑰） | `coin`、`vs` |
 | `countdown` | 倒數 | `target`（日期時間）、`format`（`{d}D {h}H`） |
 | `rtc_temp` | DS3231 板上溫度 | `offset` |

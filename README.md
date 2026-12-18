@@ -9,7 +9,7 @@
 
 *Hands-on write-up (Traditional Chinese) and demo video: links above.*
 
-> 狀態：v0.1.0。已在 ESP8266 參考套件上實測；ESP32／ESP32-C3 可編譯，尚未上實機。
+> 狀態：v0.1.1。已在 ESP8266 參考套件上實測；ESP32／ESP32-C3 可編譯，尚未上實機。
 
 ## 特色
 - **卡片播放清單**：時鐘、日期、文字、倒數、任意 JSON API、MQTT、天氣、幣價、板上溫度。每張卡可設停留秒數、進出場效果、顯示時段與條件（例：室溫不在 16～30°C 就閃爍）。
